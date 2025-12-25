@@ -21,15 +21,13 @@ public class TestProducer {
                 String topic = topics[rand.nextInt(topics.length)];
                 String message = "Event_ID_" + i + "_Value_" + rand.nextInt(1000);
                 
-                // Format depends on how your SocketServer parses data. 
-                // Assuming standard "TOPIC|CONTENT" or similar. 
-                // If your server expects JSON, change this line.
-                String payload = topic + "|" + message; 
+                // Format required by ClientWorker: PUBLISH <TOPIC> <PRODUCER_ID> <CONTENT>
+                String payload = "PUBLISH " + topic + " TestProducer " + message;
                 
                 out.println(payload); 
                 System.out.println("Sent: " + payload);
                 
-                Thread.sleep(500); // Wait 0.5 seconds between messages
+                Thread.sleep(100); // Wait 0.1 seconds (faster burst)
             }
             
             socket.close();

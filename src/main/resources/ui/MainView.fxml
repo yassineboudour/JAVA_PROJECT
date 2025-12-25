@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.streamingplatform.ui.MainController"
+            styleClass="app-root" prefWidth="1200" prefHeight="800">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <left>
+        <VBox styleClass="sidebar" spacing="10" prefWidth="250">
+            <padding>
+                <Insets top="20" right="10" bottom="20" left="10"/>
+            </padding>
+            
+            <Label text="STREAMING" styleClass="brand-logo"/>
+            <Label text="PLATFORM" styleClass="brand-subtitle"/>
+            
+            <Region prefHeight="30"/>
+            
+            <Button text="Dashboard" styleClass="nav-button, nav-active" fx:id="navDashboard" onAction="#showDashboard"/>
+            <Button text="Analytics" styleClass="nav-button" fx:id="navAnalytics" onAction="#showAnalytics"/>
+            <Button text="Settings" styleClass="nav-button" fx:id="navSettings" onAction="#showSettings"/>
+            
+            <Region VBox.vgrow="ALWAYS"/>
+            
+            <Label fx:id="lblStatus" text="Server: STOPPED" styleClass="status-badge, status-stopped"/>
+        </VBox>
+    </left>
+
+    <!-- MAIN CONTENT AREA -->
+    <center>
+        <StackPane>
+            <StackPane fx:id="contentArea">
+                <!-- DASHBOARD VIEW (Default) -->
+                <VBox fx:id="dashboardView" spacing="20" styleClass="content-pane">
+                    <padding>
+                        <Insets top="20" right="20" bottom="20" left="20"/>
+                    </padding>
+
+                    <!-- TOOLBAR -->
+                    <HBox spacing="15" alignment="CENTER_LEFT" styleClass="toolbar">
+                        <Label text="Dashboard Overview" styleClass="page-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="btnStartServer" text="Start Server" onAction="#startServer" styleClass="btn-success"/>
+                        <Button fx:id="btnStopServer" text="Stop Server" onAction="#stopServer" styleClass="btn-danger"/>
+                        <Separator orientation="VERTICAL"/>
+                        <Button fx:id="btnClearDb" text="Clear DB" onAction="#clearDatabase" styleClass="btn-warning"/>
+                        <Button fx:id="btnExportLogs" text="Export Logs" onAction="#exportLogs" styleClass="btn-info"/>
+                    </HBox>
+
+                    <!-- KPI CARDS -->
+                    <HBox spacing="20">
+                        <VBox styleClass="kpi-card" HBox.hgrow="ALWAYS">
+                            <Label text="Total Messages" styleClass="kpi-label"/>
+                            <Label fx:id="lblTotalMessages" text="0" styleClass="kpi-value"/>
+                        </VBox>
+                        <VBox styleClass="kpi-card" HBox.hgrow="ALWAYS">
+                            <Label text="Active Topics" styleClass="kpi-label"/>
+                            <Label fx:id="lblActiveTopics" text="0" styleClass="kpi-value"/>
+                        </VBox>
+                        <VBox styleClass="kpi-card" HBox.hgrow="ALWAYS">
+                            <Label text="Messages / Sec" styleClass="kpi-label"/>
+                            <Label fx:id="lblMsgPerSec" text="0" styleClass="kpi-value"/>
+                        </VBox>
+                    </HBox>
+
+                    <!-- CHARTS ROW -->
+                    <HBox spacing="20" VBox.vgrow="ALWAYS">
+                        <VBox styleClass="chart-card" HBox.hgrow="ALWAYS">
+                            <Label text="Live Throughput" styleClass="chart-title"/>
+                            <LineChart fx:id="chartMps" animated="false" createSymbols="false" legendVisible="false">
+                                <xAxis><CategoryAxis label="Time"/></xAxis>
+                                <yAxis><NumberAxis label="Msg/s"/></yAxis>
+                            </LineChart>
+                        </VBox>
+
+                        <VBox styleClass="chart-card" HBox.hgrow="ALWAYS">
+                            <Label text="Traffic by Topic" styleClass="chart-title"/>
+                            <LineChart fx:id="chartTopics" animated="true" legendVisible="false">
+                                <xAxis><CategoryAxis label="Topic"/></xAxis>
+                                <yAxis><NumberAxis label="Messages"/></yAxis>
+                            </LineChart>
+                        </VBox>
+                    </HBox>
+                </VBox>
+            </StackPane>
+
+            <!-- NOTIFICATION TOAST -->
+            <HBox fx:id="notificationPanel" visible="false" alignment="CENTER" maxHeight="50" maxWidth="600" 
+                  styleClass="notification-box" StackPane.alignment="BOTTOM_CENTER" mouseTransparent="true">
+                <StackPane.margin>
+                    <Insets bottom="30"/>
+                </StackPane.margin>
+                <Label fx:id="lblNotification" text="Notification Message" styleClass="notification-text"/>
+            </HBox>
+        </StackPane>
+    </center>
+
+</BorderPane>

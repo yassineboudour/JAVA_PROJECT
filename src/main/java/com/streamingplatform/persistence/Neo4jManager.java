@@ -20,7 +20,7 @@ public class Neo4jManager {
     private static final String URI = "bolt://localhost:7687";
     private static final String DATABASE = "JAVA_PROJECT";
     private static final String USER = "neo4j";
-    private static final String PASSWORD = "ALAA2004@";
+    private static final String PASSWORD = "yassine@123";
 
     private static Driver driver;
 
@@ -36,17 +36,27 @@ public class Neo4jManager {
 
     /**
      * Initialize Neo4j database with constraints and indexes
+     * @return true if initialization was successful, false otherwise
      */
-    public static void initializeDatabase() {
+    public static boolean initializeDatabase() {
         try (Session session = getDriver().session()) {
+            // Verify connectivity first
+            getDriver().verifyConnectivity();
+            
             // Create constraints for unique nodes
             session.run("CREATE CONSTRAINT IF NOT EXISTS FOR (t:Topic) REQUIRE t.name IS UNIQUE");
             session.run("CREATE CONSTRAINT IF NOT EXISTS FOR (p:Producer) REQUIRE p.id IS UNIQUE");
             session.run("CREATE CONSTRAINT IF NOT EXISTS FOR (c:Consumer) REQUIRE c.id IS UNIQUE");
 
             System.out.println("[Neo4j] Database initialized successfully.");
+            return true;
+        } catch (org.neo4j.driver.exceptions.AuthenticationException e) {
+            System.err.println("[Neo4j] AUTHENTICATION FAILED: Invalid username or password.");
+            System.err.println("[Neo4j] Please update the password in Neo4jManager.java");
+            return false;
         } catch (Exception e) {
             System.err.println("[Neo4j] Failed to initialize: " + e.getMessage());
+            return false;
         }
     }
 

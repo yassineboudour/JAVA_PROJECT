@@ -8,6 +8,7 @@ import com.streamingplatform.persistence.DatabaseManager;
 import com.streamingplatform.persistence.MySQLManager;
 import com.streamingplatform.persistence.Neo4jManager;
 import com.streamingplatform.service.ArchiveService;
+import com.streamingplatform.service.ConfigManager;
 import com.streamingplatform.service.MySQLSyncService;
 import com.streamingplatform.service.Neo4jSyncService;
 import com.streamingplatform.service.Neo4jToMySQLSync;
@@ -16,7 +17,7 @@ import com.streamingplatform.ui.Dashboard;
 public class Main {
 
     // Default retention period for message archiving (in minutes)
-    private static final int DEFAULT_RETENTION_MINUTES = 5;
+    // private static final int DEFAULT_RETENTION_MINUTES = 5; // Removed in favor of ConfigManager
 
     public static void main(String[] args) {
         System.out.println("=== Starting Streaming Platform ===");
@@ -29,7 +30,8 @@ public class Main {
         MySQLManager.initializeDatabase();
 
         // 3. Start Broker Server
-        new SocketServer(8080).start();
+        int port = ConfigManager.getInstance().getServerPort();
+        new SocketServer(port).start();
 
         // 4. Start MySQL Sync Service
         MySQLSyncService mysqlSyncService = new MySQLSyncService();
@@ -40,7 +42,8 @@ public class Main {
         neo4jSyncService.start();
 
         // 6. Start Archive Service (Cleanup old messages)
-        ArchiveService archiveService = new ArchiveService(DEFAULT_RETENTION_MINUTES);
+        int retention = ConfigManager.getInstance().getRetentionMinutes();
+        ArchiveService archiveService = new ArchiveService(retention);
         archiveService.start();
 
         // 7. Launch Dashboard UI

@@ -25,7 +25,12 @@ public class Neo4jSyncService {
         System.out.println("[Neo4jSync] Starting background sync service...");
 
         // Initialize Neo4j database
-        Neo4jManager.initializeDatabase();
+        boolean connected = Neo4jManager.initializeDatabase();
+        
+        if (!connected) {
+            System.err.println("[Neo4jSync] Skipping sync service due to connection failure.");
+            return;
+        }
 
         syncTimer = new Timer(true); // Daemon thread
         syncTimer.scheduleAtFixedRate(new TimerTask() {
